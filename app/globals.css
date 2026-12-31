@@ -1,0 +1,18 @@
+@import "tailwindcss";
+
+:root {
+  --lexi-bg: #FAF4E4;
+  --lexi-surface: #F2EAD4;
+  --lexi-text: #26231D;
+}
+
+body {
+  background-color: var(--lexi-bg);
+  color: var(--lexi-text);
+  font-style: normal;
+}
+
+:focus-visible {
+  outline: 2px solid #0369a1;
+  outline-offset: 2px;
+}
