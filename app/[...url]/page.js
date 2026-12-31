@@ -1,85 +1,55 @@
 import Link from "next/link";
-import ReaderView from "@/components/ReaderView";
+import { notFound } from "next/navigation";
+import Reader from "@/components/Reader";
+import { buildTargetUrl } from "@/lib/target-url";
 import { getArticle } from "@/lib/extract";
 
 export const dynamic = "force-dynamic";
 
-function parseTargetUrl(segments) {
-  if (!Array.isArray(segments) || segments.length === 0) return null;
+const ASSET_EXTENSION = /\.(ico|png|jpg|jpeg|svg|gif|webp|woff2?|css|js|map|json)$/i;
 
-  const decodedParts = segments.map((part) => {
-    try {
-      return decodeURIComponent(part);
-    } catch {
-      return part;
-    }
-  });
+export default async function WebsiteReaderPage({ params, searchParams }) {
+  const { url } = await params;
+  const query = await searchParams;
 
-  let joined = decodedParts.join("/");
-  // Normalize collapsed protocol slashes (Next.js collapses https:// to https:/)
-  joined = joined.replace(/^(https?):\/([^/])/i, "$1://$2");
-
-  if (!/^https?:\/\//i.test(joined)) {
-    joined = `https://${joined}`;
+  const joinedPath = Array.isArray(url) ? url.join("/") : "";
+  if (!joinedPath || ASSET_EXTENSION.test(joinedPath) || joinedPath.startsWith("_next")) {
+    notFound();
   }
 
-  try {
-    const parsed = new URL(joined);
-    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
-      return null;
-    }
-    return parsed;
-  } catch {
-    return null;
-  }
-}
-
-export default async function WebsiteReaderPage({ params }) {
-  const resolvedParams = await params;
-  const targetUrl = parseTargetUrl(resolvedParams?.url);
-
-  if (!targetUrl) {
-    return (
-      <div className="mx-auto max-w-xl px-4 py-20 text-center">
-        <h1 className="text-3xl font-bold text-slate-900">Invalid website link</h1>
-        <p className="mt-3 text-base leading-relaxed text-slate-700">
-          Please enter a full web address starting with <code>https://</code> or a domain name like{" "}
-          <code>en.wikipedia.org/wiki/Solar_System</code>.
-        </p>
-        <Link
-          href="/"
-          className="mt-6 inline-flex rounded-xl bg-sky-700 px-6 py-3 text-base font-semibold text-white shadow-sm transition hover:bg-sky-800"
-        >
-          ← Back to Start
-        </Link>
-      </div>
-    );
-  }
-
-  let article = null;
+  let targetUrl = null;
   let errorText = null;
+  let article = null;
 
   try {
+    targetUrl = buildTargetUrl(url, query);
     article = await getArticle(targetUrl);
   } catch (err) {
     errorText =
       err?.message || "We could not load readable text from that website right now.";
   }
 
-  if (errorText || !article || !Array.isArray(article.paragraphs) || article.paragraphs.length === 0) {
+  if (
+    errorText ||
+    !article ||
+    !Array.isArray(article.paragraphs) ||
+    article.paragraphs.length === 0
+  ) {
     return (
-      <div className="mx-auto max-w-xl px-4 py-20 text-center">
+      <div className="mx-auto max-w-xl px-4 py-20 text-left">
         <h1 className="text-3xl font-bold text-slate-900">Could not open this page</h1>
         <p className="mt-3 text-base leading-relaxed text-slate-700">
           {errorText || "No readable article text was found on that page."}
         </p>
-        <p className="mt-2 truncate text-xs text-slate-500">{targetUrl.toString()}</p>
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+        {targetUrl && (
+          <p className="mt-2 break-all text-xs text-slate-600">{targetUrl.toString()}</p>
+        )}
+        <div className="mt-6 flex flex-wrap gap-3">
           <Link
             href="/"
-            className="rounded-xl bg-sky-700 px-6 py-3 text-base font-semibold text-white shadow-sm transition hover:bg-sky-800"
+            className="inline-flex min-h-[48px] items-center rounded-xl bg-sky-800 px-6 py-3 text-base font-semibold text-white shadow-sm transition hover:bg-sky-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-700"
           >
-            Try another link or paste text
+            Paste the text instead
           </Link>
         </div>
       </div>
@@ -87,7 +57,7 @@ export default async function WebsiteReaderPage({ params }) {
   }
 
   return (
-    <ReaderView
+    <Reader
       title={article.title}
       paragraphs={article.paragraphs}
       sourceUrl={article.sourceUrl || targetUrl.toString()}
