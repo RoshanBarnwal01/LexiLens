@@ -6,6 +6,14 @@ LexiLens is a calm, dyslexia-friendly reading assistant. Paste text, upload a ph
 
 ---
 
+## Project Status
+
+- **Frontend:** Completed (running with mock API responses behind `USE_MOCKS = true` and temporary website-extractor stubs)
+- **Backend:** Remaining (`app/api/**`, `lib/target-url.js`, `lib/extract.js`, `lib/cache.js`, `lib/rate-limit.js`)
+- **AI:** Remaining (`lib/ai/**`, Gemini simplification & quiz, `hyphen` syllabification, `scripts/test-ai.mjs`)
+
+---
+
 ## Features
 
 - **Multiple ways to read**
@@ -48,6 +56,15 @@ LexiLens is a calm, dyslexia-friendly reading assistant. Paste text, upload a ph
 ---
 
 ## Tech Stack
+
+![Next.js](https://img.shields.io/badge/Next.js-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)
+![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)
+![Google Gemini](https://img.shields.io/badge/Google_Gemini-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white)
+![Tesseract.js](https://img.shields.io/badge/Tesseract.js-OCR-4B5563?style=for-the-badge)
+![Web Speech API](https://img.shields.io/badge/Web_Speech_API-TTS-0369A1?style=for-the-badge)
+![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)
 
 - **Framework:** Next.js (App Router), React, JavaScript
 - **Styling:** Tailwind CSS v4
